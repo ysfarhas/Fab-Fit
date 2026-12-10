@@ -1,0 +1,26 @@
+name: Bust JS cache 2
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - name: Rename JS bundle to bust cache
+        run: |
+          ls assets/
+          cp assets/index-lLfCn1J6.js assets/index-lLfCn1J6-v2.js
+          sed -i 's|index-lLfCn1J6.js|index-lLfCn1J6-v2.js|g' index.html 404.html
+          grep -o 'src="[^"]*"' index.html 404.html
+          ls assets/
+      - name: Commit renamed bundle
+        run: |
+          git config user.name "ysfarhas"
+          git config user.email "ysfarhas@gmail.com"
+          git add -A
+          git commit -m "Rename JS bundle to bust CDN cache" || echo "nothing to commit"
+          git push
