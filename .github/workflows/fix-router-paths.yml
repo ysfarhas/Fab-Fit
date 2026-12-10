@@ -1,0 +1,31 @@
+name: Fix router paths
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - name: Prefix client routes with /Fab-Fit
+        run: |
+          echo "--- route strings before ---"
+          grep -o '"/[a-z/_-]*"' assets/*.js | sort | uniq -c | sort -rn | head -40
+          sed -i 's|"/collection"|"/Fab-Fit/collection"|g; s|"/about"|"/Fab-Fit/about"|g; s|"/contact"|"/Fab-Fit/contact"|g; s|"/cart"|"/Fab-Fit/cart"|g; s|"/login"|"/Fab-Fit/login"|g; s|"/place-order"|"/Fab-Fit/place-order"|g; s|"/orders"|"/Fab-Fit/orders"|g; s|"/verify"|"/Fab-Fit/verify"|g; s|"/product/|"/Fab-Fit/product/|g; s|"/"|"/Fab-Fit/"|g' assets/*.js
+          sed -i "s|'/collection'|'/Fab-Fit/collection'|g; s|'/about'|'/Fab-Fit/about'|g; s|'/contact'|'/Fab-Fit/contact'|g; s|'/cart'|'/Fab-Fit/cart'|g; s|'/login'|'/Fab-Fit/login'|g; s|'/place-order'|'/Fab-Fit/place-order'|g; s|'/orders'|'/Fab-Fit/orders'|g; s|'/verify'|'/Fab-Fit/verify'|g; s|'/product/|'/Fab-Fit/product/|g; s|'/'|'/Fab-Fit/'|g" assets/*.js
+          sed -i 's|`/collection|`/Fab-Fit/collection|g; s|`/about|`/Fab-Fit/about|g; s|`/contact|`/Fab-Fit/contact|g; s|`/cart|`/Fab-Fit/cart|g; s|`/login|`/Fab-Fit/login|g; s|`/place-order|`/Fab-Fit/place-order|g; s|`/orders|`/Fab-Fit/orders|g; s|`/verify|`/Fab-Fit/verify|g; s|`/product/|`/Fab-Fit/product/|g' assets/*.js
+          cp index.html 404.html
+          sed -i 's|"./assets/|"/Fab-Fit/assets/|g; s|"./vite.svg|"/Fab-Fit/vite.svg|g' 404.html
+          echo "--- route strings after ---"
+          grep -o '"/Fab-Fit[^"]*"' assets/*.js | sort | uniq -c | sort -rn | head -40
+          ls -la
+      - name: Commit fixed routes
+        run: |
+          git config user.name "ysfarhas"
+          git config user.email "ysfarhas@gmail.com"
+          git add -A
+          git commit -m "Prefix client routes with /Fab-Fit and add SPA fallback" || echo "nothing to commit"
+          git push
