@@ -1,0 +1,24 @@
+name: Unzip frontend
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - name: Unzip built frontend
+        run: |
+          unzip -o fab-fit-frontend.zip
+          rm -rf admin backend frontend fab-fit-frontend.zip .github
+          ls -la
+      - name: Commit extracted files
+        run: |
+          git config user.name "ysfarhas"
+          git config user.email "ysfarhas@gmail.com"
+          git add -A
+          git commit -m "Deploy built frontend to GitHub Pages" || echo "nothing to commit"
+          git push
