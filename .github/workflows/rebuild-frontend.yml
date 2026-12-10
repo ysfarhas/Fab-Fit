@@ -1,0 +1,41 @@
+name: Rebuild frontend for Pages
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Patch router basename and build
+        run: |
+          sed -i 's|<BrowserRouter>|<BrowserRouter basename="/Fab-Fit">|' frontend/src/main.jsx
+          grep -n "BrowserRouter" frontend/src/main.jsx
+          cd frontend
+          npm ci
+          npm run build -- --base=/Fab-Fit/
+          ls -la dist/
+          ls dist/assets/
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: gh-pages
+      - name: Deploy dist to gh-pages
+        run: |
+          rm -rf gh-pages/*
+          cp -r frontend/dist/. gh-pages/
+          cp gh-pages/index.html gh-pages/404.html
+          ls -la gh-pages/
+          grep -o 'src="[^"]*"' gh-pages/index.html
+          cd gh-pages
+          git config user.name "ysfarhas"
+          git config user.email "ysfarhas@gmail.com"
+          git add -A
+          git commit -m "Rebuild frontend for GitHub Pages subpath" || echo "nothing to commit"
+          git push
