@@ -1,0 +1,35 @@
+name: Fix asset paths
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - name: Rewrite root-absolute paths to relative
+        run: |
+          echo "--- index.html refs before ---"
+          grep -o '"/[^"]*"' index.html | sort -u
+          sed -i 's|"/assets/|"./assets/|g; s|"/image/|"./image/|g; s|"/vite.svg|"./vite.svg|g' index.html
+          echo "--- js refs before ---"
+          grep -o '"/\(assets\|image\)/[^"]*"' assets/*.js | sort -u | head -30
+          sed -i 's|"/assets/|"./assets/|g; s|"/image/|"./image/|g' assets/*.js
+          sed -i "s|'/assets/|'./assets/|g; s|'/image/|'./image/|g" assets/*.js
+          echo "--- css url refs before ---"
+          grep -o 'url([^)]*)' assets/*.css | sort -u | head -20
+          sed -i "s|url(/assets/|url(./|g; s|url(\"/assets/|url(\"./|g; s|url('/assets/|url('./|g; s|url(/image/|url(../image/|g; s|url(\"/image/|url(\"../image/|g; s|url('/image/|url('../image/|g" assets/*.css
+          echo "--- refs after ---"
+          grep -o '"/[^"]*"' index.html | sort -u
+          grep -o '"/\(assets\|image\)/[^"]*"' assets/*.js | sort -u | head -10
+          grep -o 'url([^)]*)' assets/*.css | sort -u | head -20
+      - name: Commit fixed paths
+        run: |
+          git config user.name "ysfarhas"
+          git config user.email "ysfarhas@gmail.com"
+          git add -A
+          git commit -m "Fix asset paths for GitHub Pages subpath" || echo "nothing to commit"
+          git push
